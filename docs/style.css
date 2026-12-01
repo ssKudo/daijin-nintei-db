@@ -1215,6 +1215,11 @@ button, input, select, textarea {
   background: var(--indigo-50);
 }
 
+.dropzone.is-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
 .dropzone-title {
   font-weight: 700;
   font-size: 0.92rem;
@@ -1246,6 +1251,33 @@ button, input, select, textarea {
   font-weight: 600;
 }
 
+.file-chip--pdf {
+  background: var(--emerald-50);
+  border-color: var(--emerald-border);
+  color: var(--emerald-text);
+}
+
+.file-chip--warn {
+  background: var(--amber-50);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.file-chip--error {
+  background: var(--rose-50);
+  border-color: var(--rose-border);
+  color: var(--rose-text);
+}
+
+.file-chip-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
 .file-chip button {
   border: none;
   background: transparent;
@@ -1253,6 +1285,17 @@ button, input, select, textarea {
   cursor: pointer;
   padding: 0 2px;
   font-weight: 700;
+}
+
+.pdf-warning-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.pdf-warning-list li + li {
+  margin-top: 4px;
 }
 
 .batch-actions {

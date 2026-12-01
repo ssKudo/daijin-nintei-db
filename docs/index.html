@@ -301,16 +301,16 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <div>
             <strong>完全ローカル処理・外部送信なし</strong>
-            <span>貼り付けたテキストやドロップした仕様書・仕上表・CSV・DXFファイルはすべてブラウザ内（メモリ上）でのみ解析されます。社外秘の図面データ等が外部サーバーへ送信されることは一切ありません。</span>
+            <span>貼り付けたテキストやドロップしたPDF図面・仕様書・仕上表・CSV・DXFファイルはすべてブラウザ内（メモリ上）でのみ解析されます。社外秘の図面データ等が外部サーバーへ送信されることは一切ありません。</span>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">図書・仕様書 大臣認定番号 一括スクリーニング</h2>
+              <h2 class="card-title">図書・仕様書・図面PDF 大臣認定番号 一括スクリーニング</h2>
               <p class="card-desc">
-                テキスト中の認定番号を自動抽出し、記号デコード・国交省公開帳簿との照合・周辺記載（耐火時間／耐力壁／部位等）との整合性アラートを一括チェックします。
+                テキストや図面PDF内のテキスト層から大臣認定番号をページ単位で自動抽出し、記号デコード・国交省公開帳簿との照合・周辺記載（耐火時間／耐力壁／部位等）との整合性ヒントを一括整理します。画像のみのPDFページなど自動読取できないページは「未確認」として明示します。
               </p>
             </div>
             <button id="btn-batch-sample" type="button" class="btn btn--sm">サンプルテキストを挿入</button>
@@ -322,12 +322,12 @@
               <textarea id="batch-textarea" class="textarea" placeholder="ここにテキストを貼り付けてください。&#10;例：&#10;外壁（60分耐火・耐力壁）：QF045BE-1232&#10;内装不燃ボード：NM-8585&#10;防火設備（外壁開口）：EB-0001"></textarea>
             </div>
             <div>
-              <span class="field-label">ローカルファイル読み込み（複数可）</span>
+              <span class="field-label">ローカルファイル読み込み（複数可・PDF直接ドロップ対応）</span>
               <div id="batch-dropzone" class="dropzone" tabindex="0" role="button" aria-label="ファイルをドロップまたはクリックして選択">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--indigo-text);" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <div class="dropzone-title">ここにファイルをドロップ、またはクリックして選択</div>
-                <div class="dropzone-sub">対応形式：.txt / .csv / .md / .dxf / .tsv / .json（プレーンテキスト読込）</div>
-                <input id="batch-file-input" type="file" multiple accept=".txt,.csv,.md,.dxf,.tsv,.json,.xml,.html,.log" class="hidden">
+                <div class="dropzone-title">ここにPDF・図書ファイルをドロップ、またはクリックして選択</div>
+                <div class="dropzone-sub">対応形式：<strong>.pdf</strong> / .txt / .csv / .md / .dxf / .tsv / .json（PDF上限100MB・完全ブラウザ内処理）</div>
+                <input id="batch-file-input" type="file" multiple accept=".pdf,application/pdf,.txt,.csv,.md,.dxf,.tsv,.json,.xml,.html,.log" class="hidden">
               </div>
               <div id="batch-file-chips" class="file-chips"></div>
             </div>
@@ -350,6 +350,13 @@
               <div id="batch-progress-fill" class="progress-fill"></div>
             </div>
           </div>
+        </div>
+
+        <!-- PDF Unreadable / Image-only Warning Banner (shown independently even if 0 certs found) -->
+        <div id="batch-pdf-warning-banner" class="status-banner status-banner--unlisted hidden" role="alert">
+          <div class="status-banner-title">⚠ 自動読取できなかったPDF・ページがあります（未確認・要目視確認）</div>
+          <p id="batch-pdf-warning-lead" style="margin-bottom: 8px;">以下のファイル／ページは画像化PDF（テキスト層なし）・文字数極少・パスワード保護等により機械読取できなかったため<strong>未確認</strong>です。大臣認定番号の有無は必ず目視でご確認ください。</p>
+          <ul id="batch-pdf-warning-list" class="pdf-warning-list"></ul>
         </div>
 
         <!-- Batch Results Area -->
@@ -468,6 +475,7 @@
         </p>
         <p class="footer-text" style="margin-bottom: 0;">
           ソースコード：MIT License（<a href="https://github.com/ssKudo/daijin-nintei-db" target="_blank" rel="noopener noreferrer">ssKudo/daijin-nintei-db</a>） ／
+          PDF解析：<a href="./vendor/pdfjs/LICENSE" target="_blank" rel="noopener noreferrer">PDF.js（Apache-2.0）</a>同梱 ／
           加工データ：公共データ利用規約（第1.0版）（PDL1.0）に準拠
         </p>
       </div>
@@ -480,6 +488,7 @@
     </div>
   </footer>
 
+  <script defer src="./vendor/pdfjs/pdf.min.js"></script>
   <script defer src="./decoder.js"></script>
   <script defer src="./app.js"></script>
 </body>

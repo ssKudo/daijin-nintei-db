@@ -57,11 +57,13 @@
     currentDecoded: null,
 
     // Batch tab state
-    batchFiles: [],                     // [{ id, name, size, text }]
+    batchFiles: [],                     // [{ id, name, size, kind, text?, pageCount?, pages?, unreadablePages?, pdfError? }]
     batchOccurrences: [],               // per-occurrence results
     batchGrouped: [],                   // deduplicated by cert_no
+    batchPdfWarnings: [],               // [{ name, type, message?, pageCount, unreadablePages }]
     batchFilter: 'all',
     batchDedupe: true,
+    isReadingBatchFiles: false,
 
     // Modal state
     modalRecord: null
@@ -1591,8 +1593,193 @@
   }
 
   /* ========================================================================
-     Tab 3: Batch Screening
+     Tab 3: Batch Screening (Text + Local PDF via bundled PDF.js)
      ======================================================================== */
+  const MAX_TEXT_FILE_BYTES = 25 * 1024 * 1024;
+  const MAX_PDF_FILE_BYTES = 100 * 1024 * 1024;
+  const PDF_UNREADABLE_MIN_CHARS = 15;
+
+  function isPdfFile(file) {
+    if (!file) return false;
+    return /\.pdf$/i.test(file.name || '') || file.type === 'application/pdf';
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes >= 1024 * 1024) {
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    return formatNumber(Math.max(1, Math.round(bytes / 1024))) + ' KB';
+  }
+
+  function formatPageRanges(pageNums, maxRanges) {
+    if (!pageNums || pageNums.length === 0) return '';
+    const sorted = Array.from(new Set(pageNums)).sort((a, b) => a - b);
+    const ranges = [];
+    let start = sorted[0];
+    let prev = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] === prev + 1) {
+        prev = sorted[i];
+      } else {
+        ranges.push(start === prev ? 'p.' + start : 'p.' + start + '〜' + prev);
+        start = sorted[i];
+        prev = sorted[i];
+      }
+    }
+    ranges.push(start === prev ? 'p.' + start : 'p.' + start + '〜' + prev);
+    const limit = maxRanges || 12;
+    if (ranges.length <= limit) {
+      return ranges.join(', ');
+    }
+    return ranges.slice(0, limit).join(', ') + ' …（全' + sorted.length + '頁）';
+  }
+
+  function reconstructPdfPageLines(textContent) {
+    const items = (textContent && textContent.items) ? textContent.items : [];
+    const lines = [];
+    let curLine = '';
+    let prevY = null;
+    let prevEndX = null;
+    let prevH = 10;
+    let prevHasEOL = false;
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!item || typeof item.str !== 'string') continue;
+
+      const str = item.str;
+      const tr = item.transform;
+      const hasCoord = Array.isArray(tr) && tr.length >= 6;
+      const x = hasCoord ? tr[4] : null;
+      const y = hasCoord ? tr[5] : null;
+      const h = hasCoord
+        ? (Math.hypot(tr[2], tr[3]) || Math.abs(tr[0]) || item.height || 10)
+        : (item.height || 10);
+      const w = typeof item.width === 'number' ? item.width : 0;
+
+      if (str.length === 0) {
+        if (item.hasEOL) {
+          prevHasEOL = true;
+        }
+        continue;
+      }
+
+      const yThreshold = Math.max(2.5, Math.min(h, prevH) * 0.45);
+      const backJumpThreshold = -Math.max(1.5, Math.min(h, prevH) * 0.3);
+      const xGap = (x !== null && prevEndX !== null) ? (x - prevEndX) : null;
+      const isBackJump = xGap !== null && xGap < backJumpThreshold;
+      const isNewLine = prevHasEOL || isBackJump || (y !== null && prevY !== null && Math.abs(y - prevY) > yThreshold);
+
+      if (isNewLine && curLine.length > 0) {
+        lines.push(curLine.trim());
+        curLine = '';
+        prevEndX = null;
+      }
+
+      if (curLine.length > 0 && x !== null && prevEndX !== null) {
+        const gap = x - prevEndX;
+        const spaceThreshold = Math.max(1.0, Math.min(h, prevH) * 0.22);
+        const isSpecPrefixAfterDigit = /\d$/.test(curLine) && /^[tTwWhHlL]\s*[=＝]/.test(str);
+        if ((gap > spaceThreshold || isSpecPrefixAfterDigit) && !/\s$/.test(curLine) && !/^\s/.test(str)) {
+          curLine += ' ';
+        }
+      }
+
+      curLine += str;
+      prevY = y;
+      prevH = h;
+      prevEndX = (x !== null) ? (x + w) : null;
+      prevHasEOL = Boolean(item.hasEOL);
+    }
+
+    if (curLine.trim().length > 0) {
+      lines.push(curLine.trim());
+    }
+    return lines.join('\n');
+  }
+
+  async function extractPdfPagesLocal(file, onProgress) {
+    const pdfjsLib = window.pdfjsLib;
+    if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
+      return {
+        pageCount: 0,
+        pages: [],
+        unreadablePages: [],
+        pdfError: 'PDF解析ライブラリ（PDF.js）を読み込めませんでした。ページを再読み込みしてください。'
+      };
+    }
+
+    if (pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js';
+    }
+
+    let pdfDoc = null;
+    try {
+      const buf = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({
+        data: new Uint8Array(buf),
+        cMapUrl: './vendor/pdfjs/cmaps/',
+        cMapPacked: true,
+        useSystemFonts: true
+      });
+      pdfDoc = await loadingTask.promise;
+
+      const totalPages = pdfDoc.numPages || 0;
+      const pages = [];
+      const unreadablePages = [];
+
+      for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
+        let page = null;
+        try {
+          page = await pdfDoc.getPage(pageNo);
+          const textContent = await page.getTextContent();
+          const pageText = reconstructPdfPageLines(textContent);
+          const nonWsLen = pageText.replace(/\s+/g, '').length;
+          if (nonWsLen < PDF_UNREADABLE_MIN_CHARS) {
+            unreadablePages.push(pageNo);
+          }
+          pages.push({ pageNo: pageNo, text: pageText, charCount: nonWsLen });
+        } catch (_pageErr) {
+          unreadablePages.push(pageNo);
+          pages.push({ pageNo: pageNo, text: '', charCount: 0 });
+        } finally {
+          if (page && typeof page.cleanup === 'function') {
+            try { page.cleanup(); } catch (_e) { /* ignore */ }
+          }
+        }
+
+        if (typeof onProgress === 'function') {
+          onProgress(pageNo, totalPages);
+        }
+        if (pageNo % 4 === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      }
+
+      return {
+        pageCount: totalPages,
+        pages: pages,
+        unreadablePages: unreadablePages,
+        pdfError: null
+      };
+    } catch (err) {
+      const isPassword = err && (err.name === 'PasswordException' || /password/i.test(String(err.message || '')));
+      const errMsg = isPassword
+        ? 'パスワード保護されているため自動読取できません（未確認）'
+        : 'PDF解析エラーにより自動読取できません（未確認）：' + (err && err.message ? err.message : String(err));
+      return {
+        pageCount: 0,
+        pages: [],
+        unreadablePages: [],
+        pdfError: errMsg
+      };
+    } finally {
+      if (pdfDoc && typeof pdfDoc.destroy === 'function') {
+        try { await pdfDoc.destroy(); } catch (_e) { /* ignore */ }
+      }
+    }
+  }
+
   async function readLocalFileSmart(file) {
     const buf = await file.arrayBuffer();
     try {
@@ -1612,10 +1799,31 @@
     wrap.innerHTML = '';
     appState.batchFiles.forEach((f) => {
       const chip = document.createElement('span');
-      chip.className = 'file-chip';
-      const kb = Math.max(1, Math.round(f.size / 1024));
+      const isPdf = f.kind === 'pdf';
+      let chipClass = 'file-chip';
+      if (isPdf) {
+        if (f.pdfError) chipClass += ' file-chip--error';
+        else if (f.unreadablePages && f.unreadablePages.length > 0) chipClass += ' file-chip--warn';
+        else chipClass += ' file-chip--pdf';
+      }
+      chip.className = chipClass;
+
+      let meta = formatFileSize(f.size);
+      if (isPdf) {
+        if (f.pdfError) {
+          meta += '・読取不可';
+        } else {
+          meta += '・' + formatNumber(f.pageCount) + '頁';
+          if (f.unreadablePages && f.unreadablePages.length > 0) {
+            meta += '・未確認' + formatNumber(f.unreadablePages.length) + '頁';
+          }
+        }
+      }
+
+      const tagHtml = isPdf ? '<span class="file-chip-tag">PDF</span>' : '';
       chip.innerHTML =
-        '<span>' + escapeHtml(f.name) + ' (' + formatNumber(kb) + ' KB)</span>' +
+        tagHtml +
+        '<span>' + escapeHtml(f.name) + ' (' + escapeHtml(meta) + ')</span>' +
         '<button type="button" aria-label="' + escapeHtml(f.name) + ' を削除">×</button>';
       chip.querySelector('button').addEventListener('click', function () {
         appState.batchFiles = appState.batchFiles.filter((x) => x.id !== f.id);
@@ -1625,42 +1833,182 @@
     });
   }
 
-  async function addBatchFiles(fileList) {
-    const files = Array.from(fileList || []);
-    for (const file of files) {
-      // Guard against huge binary files (> 25MB)
-      if (file.size > 25 * 1024 * 1024) {
-        showToast(file.name + ' はサイズが大きすぎます（上限25MB）');
-        continue;
-      }
-      const text = await readLocalFileSmart(file);
-      appState.batchFiles.push({
-        id: file.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-        name: file.name,
-        size: file.size,
-        text: text
-      });
+  function renderBatchPdfWarningBanner(warnings) {
+    const banner = $('batch-pdf-warning-banner');
+    const listEl = $('batch-pdf-warning-list');
+    if (!banner || !listEl) return;
+
+    if (!warnings || warnings.length === 0) {
+      banner.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
     }
-    renderBatchFileChips();
-    if (files.length > 0) {
-      showToast(files.length + ' 件のローカルファイルを読み込みました（外部送信なし）');
+
+    listEl.innerHTML = warnings.map((w) => {
+      if (w.type === 'error') {
+        return '<li><strong>' + escapeHtml(w.name) + '</strong>：' + escapeHtml(w.message) + '</li>';
+      }
+      const rangeStr = formatPageRanges(w.unreadablePages, 12);
+      const countLabel = w.unreadablePages.length + ' / ' + w.pageCount + ' 頁';
+      return '<li><strong>' + escapeHtml(w.name) + '</strong>：テキスト抽出不可または文字数極少（' +
+        escapeHtml(countLabel) + '：<code>' + escapeHtml(rangeStr) + '</code>）</li>';
+    }).join('');
+    banner.classList.remove('hidden');
+  }
+
+  async function addBatchFiles(fileList) {
+    if (appState.isReadingBatchFiles) {
+      showToast('現在ファイルを読み込み中です。完了までお待ちください');
+      return;
+    }
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const progBox = $('batch-progress-box');
+    const progText = $('batch-progress-text');
+    const progPct = $('batch-progress-pct');
+    const progFill = $('batch-progress-fill');
+    const runBtn = $('btn-batch-run');
+    const dropzone = $('batch-dropzone');
+
+    appState.isReadingBatchFiles = true;
+    if (runBtn) runBtn.disabled = true;
+    if (dropzone) dropzone.classList.add('is-busy');
+
+    let addedCount = 0;
+    let pdfWarnCount = 0;
+
+    try {
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        const pdf = isPdfFile(file);
+        const maxBytes = pdf ? MAX_PDF_FILE_BYTES : MAX_TEXT_FILE_BYTES;
+        if (file.size > maxBytes) {
+          showToast(file.name + ' はサイズが大きすぎます（上限' + (pdf ? '100MB' : '25MB') + '）');
+          continue;
+        }
+
+        const fileId = file.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+        if (pdf) {
+          if (progBox) progBox.classList.remove('hidden');
+          if (progText) progText.textContent = 'PDFテキスト抽出中：' + file.name + '（準備中…）';
+          if (progPct) progPct.textContent = '0%';
+          if (progFill) progFill.style.width = '0%';
+
+          const parsed = await extractPdfPagesLocal(file, (donePages, totalPages) => {
+            const pct = totalPages > 0 ? Math.round((donePages / totalPages) * 100) : 100;
+            if (progText) {
+              progText.textContent = 'PDFテキスト抽出中：' + file.name + '（' + donePages + ' / ' + totalPages + ' 頁）';
+            }
+            if (progPct) progPct.textContent = pct + '%';
+            if (progFill) progFill.style.width = pct + '%';
+          });
+
+          if (progText) {
+            progText.textContent = 'PDFテキスト抽出完了：' + file.name + '（' + parsed.pageCount + ' 頁）';
+          }
+          if (progPct) progPct.textContent = '100%';
+          if (progFill) progFill.style.width = '100%';
+
+          if (parsed.pdfError || parsed.unreadablePages.length > 0) {
+            pdfWarnCount++;
+          }
+
+          appState.batchFiles.push({
+            id: fileId,
+            name: file.name,
+            size: file.size,
+            kind: 'pdf',
+            pageCount: parsed.pageCount,
+            pages: parsed.pages,
+            unreadablePages: parsed.unreadablePages,
+            pdfError: parsed.pdfError
+          });
+          addedCount++;
+        } else {
+          const text = await readLocalFileSmart(file);
+          appState.batchFiles.push({
+            id: fileId,
+            name: file.name,
+            size: file.size,
+            kind: 'text',
+            text: text
+          });
+          addedCount++;
+        }
+        renderBatchFileChips();
+      }
+    } finally {
+      appState.isReadingBatchFiles = false;
+      if (runBtn) runBtn.disabled = false;
+      if (dropzone) dropzone.classList.remove('is-busy');
+      if (progBox) {
+        setTimeout(() => {
+          if (!appState.isReadingBatchFiles) progBox.classList.add('hidden');
+        }, 350);
+      }
+    }
+
+    if (addedCount > 0) {
+      const warnSuffix = pdfWarnCount > 0 ? '（自動読取不可ページあり・実行時に一覧表示）' : '';
+      showToast(addedCount + ' 件のローカルファイルを読み込みました（外部送信なし）' + warnSuffix);
+      if ($('batch-status-msg')) {
+        $('batch-status-msg').textContent = 'ファイル読込完了。「スクリーニング実行」をクリックしてください。';
+      }
     }
   }
 
   async function runBatchScreening() {
+    if (appState.isReadingBatchFiles) {
+      showToast('PDF読み込み完了後に実行してください');
+      return;
+    }
+
     const textVal = ($('batch-textarea') ? $('batch-textarea').value : '').trim();
     const sources = [];
+    const pdfWarnings = [];
+
     if (textVal) {
       sources.push({ name: '貼り付けテキスト', text: textVal });
     }
     appState.batchFiles.forEach((f) => {
-      sources.push({ name: f.name, text: f.text });
+      if (f.kind === 'pdf') {
+        if (f.pdfError) {
+          pdfWarnings.push({
+            name: f.name,
+            type: 'error',
+            message: f.pdfError,
+            pageCount: 0,
+            unreadablePages: []
+          });
+        } else {
+          if (f.unreadablePages && f.unreadablePages.length > 0) {
+            pdfWarnings.push({
+              name: f.name,
+              type: 'unreadable_pages',
+              pageCount: f.pageCount,
+              unreadablePages: f.unreadablePages.slice()
+            });
+          }
+          (f.pages || []).forEach((p) => {
+            if (p.text && p.text.trim().length > 0) {
+              sources.push({ name: f.name + ' (p.' + p.pageNo + ')', text: p.text });
+            }
+          });
+        }
+      } else {
+        sources.push({ name: f.name, text: f.text });
+      }
     });
 
-    if (sources.length === 0) {
+    if (sources.length === 0 && pdfWarnings.length === 0) {
       showToast('テキストを貼り付けるか、ローカルファイルを追加してください');
       return;
     }
+
+    appState.batchPdfWarnings = pdfWarnings;
+    renderBatchPdfWarningBanner(pdfWarnings);
 
     // 1. Extract all candidate certification numbers
     const extracted = [];
@@ -1670,9 +2018,16 @@
     });
 
     if (extracted.length === 0) {
-      $('batch-status-msg').textContent = '大臣認定番号の候補は検出されませんでした。';
+      appState.batchOccurrences = [];
+      appState.batchGrouped = [];
       $('batch-results-section').classList.add('hidden');
-      showToast('大臣認定番号は検出されませんでした');
+      if (pdfWarnings.length > 0) {
+        $('batch-status-msg').textContent = 'テキスト層から大臣認定番号は検出されませんでしたが、自動読取不可のPDF／ページ（未確認）があります。';
+        showToast('自動読取不可のPDF／ページがあります（未確認・目視確認が必要）');
+      } else {
+        $('batch-status-msg').textContent = '大臣認定番号の候補は検出されませんでした。';
+        showToast('大臣認定番号は検出されませんでした');
+      }
       return;
     }
 
@@ -1998,8 +2353,21 @@
       lines.push('| ' + [st, '`' + g.cert_no + '`', decStr, ledgerStr, alertStr, locStr].map(escMd).join(' | ') + ' |');
     });
 
+    if (appState.batchPdfWarnings && appState.batchPdfWarnings.length > 0) {
+      lines.push('');
+      lines.push('## 未確認PDF・自動読取不可ページ（要目視確認）');
+      lines.push('');
+      appState.batchPdfWarnings.forEach((w) => {
+        if (w.type === 'error') {
+          lines.push('- **' + w.name + '**: ' + w.message);
+        } else {
+          lines.push('- **' + w.name + '**: テキスト層なし／文字数極少（' + w.unreadablePages.length + ' / ' + w.pageCount + ' 頁：' + formatPageRanges(w.unreadablePages, 20) + '）');
+        }
+      });
+    }
+
     lines.push('');
-    lines.push('> **免責事項**: 本レポートは' + cutoffLabel + '時点の国交省公開帳簿に基づく機械的スクリーニング補助結果です。基準日以降の新規認定・取消・変更および別添仕様は含まれません。最終的な法適合判断は、必ず有資格者が[一般社団法人 建築性能基準推進協会（性能協）大臣認定等検索システム](' + Decoder.getSeinokyoUrl() + ')および認定書原本にて確認してください。');
+    lines.push('> **免責事項**: 本レポートは' + cutoffLabel + '時点の国交省公開帳簿に基づく機械的スクリーニング補助結果であり、設計判断・法規適合判定・確認申請代理を行うものではありません。基準日以降の新規認定・取消・変更および別添仕様は含まれません。仕様確定および法令適合の確認は、必ず担当建築士・設計者等の有資格者が[一般社団法人 建築性能基準推進協会（性能協）大臣認定等検索システム](' + Decoder.getSeinokyoUrl() + ')および認定書原本にて確認してください。');
     return lines.join('\n');
   }
 
@@ -2072,7 +2440,9 @@
         appState.batchFiles = [];
         appState.batchOccurrences = [];
         appState.batchGrouped = [];
+        appState.batchPdfWarnings = [];
         renderBatchFileChips();
+        renderBatchPdfWarningBanner([]);
         $('batch-results-section').classList.add('hidden');
         if ($('batch-failed-banner')) $('batch-failed-banner').classList.add('hidden');
         $('batch-status-msg').textContent = '';
@@ -2122,6 +2492,7 @@
     if ($('btn-batch-csv')) {
       $('btn-batch-csv').addEventListener('click', function () {
         const hasUnchecked = appState.batchOccurrences.some((o) => o.status === 'UNCHECKED');
+        const hasPdfWarnings = appState.batchPdfWarnings && appState.batchPdfWarnings.length > 0;
         const rows = appState.batchOccurrences.map((o) => {
           const checkNote = o.status === 'UNCHECKED'
             ? '台帳未照合（読込失敗：' + ((o.failedCategories && o.failedCategories.join('・')) || '対象カテゴリ') + '）'
@@ -2141,13 +2512,37 @@
             o.lineText
           ];
         });
+        if (hasPdfWarnings) {
+          appState.batchPdfWarnings.forEach((w) => {
+            const loc = w.type === 'error'
+              ? w.name
+              : w.name + ' (' + formatPageRanges(w.unreadablePages, 20) + ')';
+            const detail = w.type === 'error'
+              ? w.message
+              : '画像化PDFまたは文字数極少のため自動読取不可（' + w.unreadablePages.length + ' / ' + w.pageCount + ' 頁・要目視確認）';
+            rows.push([
+              'UNREADABLE_PDF',
+              '未確認（自動読取不可・要目視確認）',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '自動読取不可ページあり（目視確認が必要）',
+              loc,
+              detail
+            ]);
+          });
+        }
         downloadCsv(
           hasUnchecked ? 'daijin-nintei-screening-with-unchecked.csv' : 'daijin-nintei-screening.csv',
           ['照合状態', '照合備考', '認定番号', '構造種別', '耐火時間(分)', '部位', '公開帳簿申請者', '公開帳簿構造方法名', '公開帳簿認定日', '注意アラート', '出現箇所', '該当行テキスト'],
           rows
         );
-        if (hasUnchecked) {
-          showToast('⚠ 台帳未照合（読込失敗）の項目を含むスクリーニング結果をCSV出力しました');
+        if (hasUnchecked || hasPdfWarnings) {
+          showToast('⚠ 未照合または自動読取不可（未確認）の項目を含むスクリーニング結果をCSV出力しました');
         } else {
           showToast('スクリーニング結果をCSV出力しました');
         }
