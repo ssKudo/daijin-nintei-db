@@ -3,14 +3,14 @@
   "source_name": "建築基準法に基づく構造方法等の認定に係る帳簿等（国土交通省）",
   "source_url": "https://www.mlit.go.jp/jutakukentiku/build/jutakukentiku_house_tk_000042.html",
   "source_license": "公共データ利用規約（第1.0版）（PDL1.0）",
-  "data_period": "平成12年04月01日～令和8年09月30日",
+  "data_period": "平成12年04月01日～令和8年11月30日",
   "date_range": {
     "min": "2000-08-07",
-    "max": "2026-09-30"
+    "max": "2026-11-27"
   },
-  "page_last_updated": "令和08年06月01日",
-  "generated_at": "2026-11-20T07:09:35+00:00",
-  "total_records": 93334,
+  "page_last_updated": "令和08年12月01日",
+  "generated_at": "2026-12-07T02:36:05+00:00",
+  "total_records": 93542,
   "categories": [
     {
       "id": "buildings",
@@ -73,7 +73,7 @@
         "NNNSNNN",
         "NNNWNNN"
       ],
-      "record_count": 15800,
+      "record_count": 15878,
       "json_file": "categories/buildings.json",
       "csv_file": "categories/buildings.csv",
       "source_pdfs": [
@@ -81,8 +81,8 @@
           "period": "H25_after",
           "filename": "010_kenchikubutsu.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/010_kenchikubutsu.pdf",
-          "pages": 657,
-          "raw_records": 9600
+          "pages": 663,
+          "raw_records": 9686
         },
         {
           "period": "H25_before",
@@ -102,7 +102,7 @@
         "SNNNN",
         "SNNNNNN"
       ],
-      "record_count": 1113,
+      "record_count": 1116,
       "json_file": "categories/structures.json",
       "csv_file": "categories/structures.csv",
       "source_pdfs": [
@@ -111,7 +111,7 @@
           "filename": "200_kousakubutu.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/200_kousakubutu.pdf",
           "pages": 24,
-          "raw_records": 376
+          "raw_records": 379
         },
         {
           "period": "H25_before",
@@ -152,7 +152,7 @@
         "FP180BM",
         "FP180CN"
       ],
-      "record_count": 11364,
+      "record_count": 11388,
       "json_file": "categories/fireproof.json",
       "csv_file": "categories/fireproof.csv",
       "source_pdfs": [
@@ -160,8 +160,8 @@
           "period": "H25_after",
           "filename": "021_taikakouzou.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/021_taikakouzou.pdf",
-          "pages": 375,
-          "raw_records": 5926
+          "pages": 377,
+          "raw_records": 5954
         },
         {
           "period": "H25_before",
@@ -207,7 +207,7 @@
         "QF090CN",
         "QF120RS"
       ],
-      "record_count": 4991,
+      "record_count": 5010,
       "json_file": "categories/quasi_fireproof.json",
       "csv_file": "categories/quasi_fireproof.csv",
       "source_pdfs": [
@@ -215,8 +215,8 @@
           "period": "H25_after",
           "filename": "022_jyuntaikakouzou.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/022_jyuntaikakouzou.pdf",
-          "pages": 175,
-          "raw_records": 2729
+          "pages": 176,
+          "raw_records": 2748
         },
         {
           "period": "H25_before",
@@ -238,7 +238,7 @@
         "QP020BE",
         "QP020NE"
       ],
-      "record_count": 9043,
+      "record_count": 9071,
       "json_file": "categories/fire_resistive.json",
       "csv_file": "categories/fire_resistive.csv",
       "source_pdfs": [
@@ -246,8 +246,8 @@
           "period": "H25_after",
           "filename": "023_boukajyunbouka.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/023_boukajyunbouka.pdf",
-          "pages": 339,
-          "raw_records": 5268
+          "pages": 341,
+          "raw_records": 5294
         },
         {
           "period": "H25_before",
@@ -268,7 +268,7 @@
         "UR",
         "UW"
       ],
-      "record_count": 3434,
+      "record_count": 3446,
       "json_file": "categories/fire_brand.json",
       "csv_file": "categories/fire_brand.csv",
       "source_pdfs": [
@@ -276,8 +276,8 @@
           "period": "H25_after",
           "filename": "024_tobihi.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/024_tobihi.pdf",
-          "pages": 104,
-          "raw_records": 1596
+          "pages": 105,
+          "raw_records": 1610
         },
         {
           "period": "H25_before",
@@ -365,7 +365,7 @@
         "EH060",
         "EH090"
       ],
-      "record_count": 10126,
+      "record_count": 10132,
       "json_file": "categories/fire_doors.json",
       "csv_file": "categories/fire_doors.csv",
       "source_pdfs": [
@@ -374,7 +374,7 @@
           "filename": "040_boukasetsubi.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/040_boukasetsubi.pdf",
           "pages": 416,
-          "raw_records": 6798
+          "raw_records": 6802
         },
         {
           "period": "H25_before",
@@ -423,7 +423,7 @@
         "JC",
         "JM"
       ],
-      "record_count": 205,
+      "record_count": 210,
       "json_file": "categories/steel_joints.json",
       "csv_file": "categories/steel_joints.csv",
       "source_pdfs": [
@@ -431,8 +431,8 @@
           "period": "H25_after",
           "filename": "080_setsugoubu.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/080_setsugoubu.pdf",
-          "pages": 10,
-          "raw_records": 128
+          "pages": 11,
+          "raw_records": 133
         },
         {
           "period": "H25_before",
@@ -460,7 +460,7 @@
         "MWLD",
         "MWTP"
       ],
-      "record_count": 2093,
+      "record_count": 2101,
       "json_file": "categories/designated_materials_1.json",
       "csv_file": "categories/designated_materials_1.csv",
       "source_pdfs": [
@@ -468,8 +468,8 @@
           "period": "H25_after",
           "filename": "051_shiteikenchikuzairyou.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/051_shiteikenchikuzairyou.pdf",
-          "pages": 81,
-          "raw_records": 867
+          "pages": 82,
+          "raw_records": 874
         },
         {
           "period": "H25_before",
@@ -495,7 +495,7 @@
         "MTDN",
         "MTPS"
       ],
-      "record_count": 5287,
+      "record_count": 5299,
       "json_file": "categories/designated_materials_2.json",
       "csv_file": "categories/designated_materials_2.csv",
       "source_pdfs": [
@@ -503,8 +503,8 @@
           "period": "H25_after",
           "filename": "052_shiteikenchikuzairyou.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/052_shiteikenchikuzairyou.pdf",
-          "pages": 195,
-          "raw_records": 2269
+          "pages": 196,
+          "raw_records": 2282
         },
         {
           "period": "H25_before",
@@ -555,7 +555,7 @@
         "PS060FL",
         "PS060WL"
       ],
-      "record_count": 2159,
+      "record_count": 2161,
       "json_file": "categories/penetration.json",
       "csv_file": "categories/penetration.csv",
       "source_pdfs": [
@@ -564,7 +564,7 @@
           "filename": "130_kukaku.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/130_kukaku.pdf",
           "pages": 62,
-          "raw_records": 991
+          "raw_records": 993
         },
         {
           "period": "H25_before",
@@ -612,7 +612,7 @@
         "MFN",
         "RLFC"
       ],
-      "record_count": 3729,
+      "record_count": 3735,
       "json_file": "categories/sick_house.json",
       "csv_file": "categories/sick_house.csv",
       "source_pdfs": [
@@ -621,7 +621,7 @@
           "filename": "100_sickhouse.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/100_sickhouse.pdf",
           "pages": 57,
-          "raw_records": 896
+          "raw_records": 902
         },
         {
           "period": "H25_before",
@@ -645,7 +645,7 @@
         "TSTB",
         "TWDB"
       ],
-      "record_count": 1376,
+      "record_count": 1377,
       "json_file": "categories/doc_omission.json",
       "csv_file": "categories/doc_omission.csv",
       "source_pdfs": [
@@ -654,7 +654,7 @@
           "filename": "070_toshoshouryaku.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/070_toshoshouryaku.pdf",
           "pages": 26,
-          "raw_records": 364
+          "raw_records": 365
         },
         {
           "period": "H25_before",
@@ -722,7 +722,7 @@
         "ESNNF",
         "ESNSN"
       ],
-      "record_count": 3249,
+      "record_count": 3253,
       "json_file": "categories/elevators.json",
       "csv_file": "categories/elevators.csv",
       "source_pdfs": [
@@ -730,7 +730,7 @@
           "period": "H25_after",
           "filename": "150_shoukouki.pdf",
           "url": "https://www.mlit.go.jp/jutakukentiku/build/content/150_shoukouki.pdf",
-          "pages": 134,
+          "pages": 135,
           "raw_records": 1792
         },
         {

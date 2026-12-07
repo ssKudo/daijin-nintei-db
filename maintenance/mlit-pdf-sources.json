@@ -1,7 +1,7 @@
 {
   "amusement_facilities/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/160_yuugishisetsu.pdf",
-    "sha256": "bd55eb384394bdcd08c4e72daebac0956a8bf53ade3cdf9e891a181a35f26da4"
+    "sha256": "5f91ef7b31565408cdbd9aa73d336edad5b8832bb72750aa769cf1701fb69c76"
   },
   "amusement_facilities/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081176.pdf",
@@ -9,7 +9,7 @@
   },
   "building_equipment/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/120_kenchikusetsubi.pdf",
-    "sha256": "9875f72579a793461152268670acbfb6e7c5337af414fd708f98476099f9dc36"
+    "sha256": "577c7215b9bb2dfc69020e1584d68c76141d8490645fbd2bb53a87961e7550d4"
   },
   "building_equipment/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081174.pdf",
@@ -17,7 +17,7 @@
   },
   "buildings/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/010_kenchikubutsu.pdf",
-    "sha256": "b6180152b2be0ac806848a6d7f683392344518ab56dc10754e64113844ed7558"
+    "sha256": "68767ac0a3f6cea99e968e1db9d0f891b66560fd04b014da6cec59f4235e50a7"
   },
   "buildings/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081162.pdf",
@@ -25,7 +25,7 @@
   },
   "designated_materials_1/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/051_shiteikenchikuzairyou.pdf",
-    "sha256": "9a90761a43569d6a7a13e1224ef9e8e4023a97c1574e2b99aa23cf456fb5bd2b"
+    "sha256": "c6c585fd914e1913ad2449a928f9ab684fca887e23f7c8f23f2b0605b09f8235"
   },
   "designated_materials_1/H25_before": {
     "url": "https://www.mlit.go.jp/common/001109042.pdf",
@@ -33,7 +33,7 @@
   },
   "designated_materials_2/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/052_shiteikenchikuzairyou.pdf",
-    "sha256": "648d60a620ee657043d19ceaa3390b745d7e9cba7af2ea6050501ddcb7d62f87"
+    "sha256": "10c566f97499c1a3b8914038dbe8b0727a69b53dc5d6fdc563e5886b14d88817"
   },
   "designated_materials_2/H25_before": {
     "url": "https://www.mlit.go.jp/common/001109043.pdf",
@@ -41,7 +41,7 @@
   },
   "doc_omission/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/070_toshoshouryaku.pdf",
-    "sha256": "017eac4ac86c0ece2755269f3a49b80553a019cc25057cabde9afd2acab30bba"
+    "sha256": "ce5af0e958247284c209c0c592555d1c4cb34353b923cc03889d53a05ea17ba8"
   },
   "doc_omission/H25_before": {
     "url": "https://www.mlit.go.jp/common/001109045.pdf",
@@ -49,7 +49,7 @@
   },
   "elevators/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/150_shoukouki.pdf",
-    "sha256": "5f9e33e120b1276fe7bfe888e7e5b91e64e890ed9764ba115c71a73c4513cba5"
+    "sha256": "6964cc077efdc10664d6265393ac767147d0d6b2e5acb7edb4cbb29382d47bed"
   },
   "elevators/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081175.pdf",
@@ -57,7 +57,7 @@
   },
   "fire_brand/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/024_tobihi.pdf",
-    "sha256": "922fb77130c05e0c5f3bbc14ddc80e6e43ca9b7daf513ce55d82fdb5143d0336"
+    "sha256": "6d525d9e7633e25efd20950dd9e693e1dd484f0dca96d943446bc64fd3bfd29d"
   },
   "fire_brand/H25_before": {
     "url": "https://www.mlit.go.jp/common/001090988.pdf",
@@ -65,7 +65,7 @@
   },
   "fire_doors/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/040_boukasetsubi.pdf",
-    "sha256": "bcfe0184860ab29b3a21d69785ebe0fc2f58a62c3b5ea3d234fce5370c196075"
+    "sha256": "9731709ecc009379a4e92a92574cd801da5acbf8e033f637b71d69c29665709f"
   },
   "fire_doors/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081170.pdf",
@@ -73,7 +73,7 @@
   },
   "fire_materials/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/030_boukazairyou.pdf",
-    "sha256": "74117a0a8604472db8f852da2261c5b1ae121bac4a72fe425225a8b06040c5f6"
+    "sha256": "fa4bf9d2f3fa7aac9be902d7713a1ed60bb8ffbac26041998116b1fb54a79db5"
   },
   "fire_materials/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081169.pdf",
@@ -81,7 +81,7 @@
   },
   "fire_other/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/025_sonotakouzou.pdf",
-    "sha256": "59749b2f07de259f280a112c8beedf963e240d772e2cbd99f99b15b9452a42f7"
+    "sha256": "e0b1998201888aa3b880983c79f51075fc3cc19120b3d9a75beaccb015fa3fcd"
   },
   "fire_other/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081168.pdf",
@@ -89,7 +89,7 @@
   },
   "fire_resistive/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/023_boukajyunbouka.pdf",
-    "sha256": "9b47f8ea5087fa0668ce3afdaa588778040d8b003d73faac744c527174b137b5"
+    "sha256": "316df3e1fce026d326d1653832fdb5a6f320daf9a0ebf5aa390e6e794136826f"
   },
   "fire_resistive/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081166.pdf",
@@ -97,7 +97,7 @@
   },
   "fireproof/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/021_taikakouzou.pdf",
-    "sha256": "66462af62d8dd2cff6be2b4aa5c1cadeb55fbcc046b9bddc536afe6ab91b26a0"
+    "sha256": "4c7e46a0101eddaa186924d782ec54cc3040ae20ff85e3e228c5ce53198adc74"
   },
   "fireproof/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081164.pdf",
@@ -105,7 +105,7 @@
   },
   "penetration/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/130_kukaku.pdf",
-    "sha256": "50b6353497851bda7191020ff214fda0641db2709f072290fcc01dfe72e20428"
+    "sha256": "f05fa2284d58a76d23d5e8ec35063d95d5118f8ae878c0c028d425de615a3def"
   },
   "penetration/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081171.pdf",
@@ -113,7 +113,7 @@
   },
   "quasi_fireproof/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/022_jyuntaikakouzou.pdf",
-    "sha256": "e8a96e4814cf869b6d93db25fe59e29eeab27cd86b87c25a180fead389520f2b"
+    "sha256": "fece841cc3e040aaa4a0ca9fae594d56550692b57ce8c9e9f039151bfd858a4b"
   },
   "quasi_fireproof/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081165.pdf",
@@ -141,7 +141,7 @@
   },
   "sick_house/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/100_sickhouse.pdf",
-    "sha256": "d9b8009a22f37b30fabf850cf833afb686b296e8462dc06814e8aac1d2163a56"
+    "sha256": "ba4962f17ccea365f8d08cfd1852964413822442cb397a855792593076f51c76"
   },
   "sick_house/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081173.pdf",
@@ -149,7 +149,7 @@
   },
   "sound_insulation/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/090_shaonkouzou.pdf",
-    "sha256": "1bc7f3a66554777aa32bc292b2acf1cfb50b03e26b135284f327f52253264098"
+    "sha256": "921e60063e2b16f4deef5d7d718add65f171ea539a0b8070ea945d99a8cbcf3d"
   },
   "sound_insulation/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081172.pdf",
@@ -157,7 +157,7 @@
   },
   "steel_factories/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/210_tekkotsusei.pdf",
-    "sha256": "6d18ed489ecfec9e1c98b98a2d168d7384de330f34d768879a43ec14aac97795"
+    "sha256": "8686226737f26baf73d98ff1c6422d6b55c43bd1ce81c8106fca04db4285fa76"
   },
   "steel_factories/H25_before": {
     "url": "https://www.mlit.go.jp/common/001404108.pdf",
@@ -165,7 +165,7 @@
   },
   "steel_joints/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/080_setsugoubu.pdf",
-    "sha256": "59ea096b6f9509f4a39a2a7749eafd78eeda2db690e1d6e11794df433ba316b2"
+    "sha256": "ccd08ebb09fe5fcb109500002ec1ad3b950fb2f747cc593d9559b15de7017fea"
   },
   "steel_joints/H25_before": {
     "url": "https://www.mlit.go.jp/common/001109046.pdf",
@@ -173,7 +173,7 @@
   },
   "structures/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/200_kousakubutu.pdf",
-    "sha256": "942b04afd05b3ea79e8eb74f7ee6312b189e6f137792ffc6e4e3413ffce12d44"
+    "sha256": "12b1d93690a21d6514914df1f58de24d123b4063aca6fbe0efa22e8179d47fda"
   },
   "structures/H25_before": {
     "url": "https://www.mlit.go.jp/common/001081163.pdf",
@@ -181,7 +181,7 @@
   },
   "wall_multiplier/H25_after": {
     "url": "https://www.mlit.go.jp/jutakukentiku/build/content/060_kabebairitu.pdf",
-    "sha256": "298dd454960fcaf533c9e40060bec5299fa50c118f93e3785e13e18f685439db"
+    "sha256": "27208efdf91b8f82d0115e30571a5501c3419b046efd2130b887a968bcbfcf06"
   },
   "wall_multiplier/H25_before": {
     "url": "https://www.mlit.go.jp/common/001109044.pdf",
